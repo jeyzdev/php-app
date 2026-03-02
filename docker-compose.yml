@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # Database Service (MySQL)
+  my-mysql:
+    image: mysql:latest
+    container_name: my-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    networks:
+      - my-network
+
+  # phpMyAdmin Service
+  my-phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: my-phpmyadmin
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      - PMA_HOST=my-mysql
+    depends_on:
+      - my-mysql
+    networks:
+      - my-network
+
+  # Your PHP Application
+  php-app:
+    build: .
+    image: php-app:2.0.0
+    container_name: php-app
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - my-mysql
+    networks:
+      - my-network
+
+networks:
+  my-network:
+    driver: bridge
